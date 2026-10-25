@@ -14,8 +14,7 @@
 # committing any pending ledger changes.
 #
 # Does NOT commit — it stages the store events and prints the `kinora commit` /
-# `git` next steps, so the caller decides how to land them (kinora commits roots
-# on `main` only).
+# `git` next steps, so the caller decides how to land them.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -184,7 +183,7 @@ echo
 echo "rules: installed $installed, updated $updated, unchanged $unchanged, skipped $skipped, deferred $deferred, unresolved $unresolved, orphan $orphan"
 if [ "$((installed + updated))" -gt 0 ]; then
   echo "next:"
-  echo "  kinora -C \"$TARGET\" commit      # fold roots (run on 'main' only)"
+  echo "  kinora -C \"$TARGET\" commit      # fold roots"
   echo "  git -C \"$TARGET\" add .kinora && git -C \"$TARGET\" commit"
 fi
 # Fail only when a manifest-declared rule could not be installed.

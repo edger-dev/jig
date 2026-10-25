@@ -8,7 +8,7 @@
 #
 #   ./install-rules.sh [--update] <project-dir>
 #
-# It stages the kinos and prints the `kinora commit` (main) + `git` steps. With
+# It stages the kinos and prints the `kinora commit` + `git` steps. With
 # `--update` it also re-versions rules whose source body changed (identity
 # preserved). `/jig init rust` and `/jig sync rust` invoke it when the kinora jig
 # is active. To add a rule: drop a `<slug>.md` here and add its entry below (the

@@ -57,11 +57,11 @@
     "kinora-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1782720879,
-        "narHash": "sha256-yKyOJCApWY/oy3zUgxwXn5FslwuhPnGcp/RESYRcDtM=",
+        "lastModified": 1792909499,
+        "narHash": "sha256-rsHVCYFYsGsNazgdtClZbSEVGazd6HEabBcMZbZzMho=",
         "owner": "edger-dev",
         "repo": "kinora",
-        "rev": "5a376e0f645421d71d66d96321c30335b4dde5b2",
+        "rev": "f3d20496f5d62613204c5d5d3e83cf13620c000f",
         "type": "github"
       },
       "original": {
