@@ -30,6 +30,7 @@ Each jig is an independent, composable module:
       {
         rust = {
           # buildPackages = [ "my-cli" ];
+          # extraSrc = [ "fixtures" "packaging/module.nix" ];
           # wasm = true;
         };
         docs = {};

@@ -12,9 +12,13 @@ let
   buildPackages = jigConfig.buildPackages or [];
   wasm = jigConfig.wasm or false;
   extraChecks = jigConfig.extraChecks or (_: {});
+  # implements: jig::spec::rust-extra-src@9a173066789397a78800fa525baf3b602ce1c5a70ef59638e8ee91c2e4981fce
+  extraSrc = jigConfig.extraSrc or [];
+  isAarch64Darwin = system == "aarch64-darwin";
+  stableRustc = fenix.packages.${system}.stable.rustc;
 
   toolchain = fenix.packages.${system}.combine ([
-    fenix.packages.${system}.stable.rustc
+    stableRustc
     fenix.packages.${system}.stable.cargo
     fenix.packages.${system}.stable.clippy
     fenix.packages.${system}.stable.rustfmt
@@ -66,17 +70,46 @@ let
       ''}
     '';
 
-  cleanSrc = craneLib.cleanCargoSource scaffoldedSrc;
+  extraSrcRoots = map (path: toString (scaffoldedSrc + "/${path}")) extraSrc;
+  cleanSrc =
+    if extraSrc == [] then craneLib.cleanCargoSource scaffoldedSrc
+    else pkgs.lib.cleanSourceWith {
+      src = pkgs.lib.cleanSource scaffoldedSrc;
+      name = "source";
+      filter = path: type:
+        craneLib.filterCargoSources path type || builtins.any (root:
+          path == root || pkgs.lib.hasPrefix "${root}/" path
+        ) extraSrcRoots;
+    };
 
   cargoExtraArgs =
     if buildPackages != []
     then builtins.concatStringsSep " " (map (p: "--package ${p}") buildPackages)
     else "";
 
+  # implements: jig::spec::darwin-rustc-shim@28a4341349addbe05d9185816ea4191d116826f481d74925dad119607aa9b89f
+  rustcShim = pkgs.writeShellScriptBin "rustc" ''
+    if [ "$#" -gt 0 ]; then
+      case "$1" in
+        +*)
+          shift
+          export RUSTC_BOOTSTRAP=1
+          ;;
+      esac
+    fi
+    exec ${stableRustc}/bin/rustc "$@"
+  '';
+
   commonArgs = {
     src = cleanSrc;
     inherit pname;
     strictDeps = true;
+  } // pkgs.lib.optionalAttrs isAarch64Darwin {
+    nativeBuildInputs = [ rustcShim ];
+    buildInputs = [ pkgs.libiconv ];
+    preBuild = ''
+      export PATH=${rustcShim}/bin:$PATH
+    '';
   } // pkgs.lib.optionalAttrs (cargoExtraArgs != "") {
     inherit cargoExtraArgs;
   };
